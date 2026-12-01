@@ -27,6 +27,23 @@ External vocabularies produced outside the project stay outside the repository a
 the paths in the configuration, e.g. the NPLID to RxNorm mapping file
 (`nplid_to_rxnorm_csv_path`) and Socialstyrelsen's ICD-10-SE code list (`icd10se_codes_tsv_path`).
 
+### NPLID to RxNorm mapping file
+
+`02_setup_ext_vocab.R` loads the mapping of Swedish NPLIDs to RxNorm / RxNorm Extension concepts (the matching to standard concepts is done through substance, form and package size)
+into `{ext_vocab_schema}.nplid_rxnorm`, from which `sql/external_vocabularies/ext_vocab_1_varunr_rxnorm.sql`
+builds the VARUNR to RxNorm mapping used for drug exposures.
+
+The mapping was created by Huiqi Li, who is the contact for questions about it and for access
+to the file (huiqi.li@gu.se). The file is not in the repository and is not
+redistributed by this project.
+
+| | |
+|---|---|
+| File | `nplid_to_drug_exposure.csv` |
+| Author | Huiqi Li |
+| Format | semicolon-separated, header row |
+| Config key | `vocabularies.external.nplid_to_rxnorm_csv_path` |
+
 ### ICD-10-SE code list
 
 `02_setup_ext_vocab.R` loads the complete ICD-10-SE classification into `{ext_vocab_schema}.icd10se_codes`.
