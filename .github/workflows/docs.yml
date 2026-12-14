@@ -6,6 +6,8 @@ on:
     paths:
       - "docs/**"
       - "mkdocs.yml"
+      - "overrides/**"
+      - "AUTHORS.md"
       - "scripts/docs/**"
       - "requirements-docs.txt"
       - ".github/workflows/docs.yml"

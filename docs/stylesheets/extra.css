@@ -23,3 +23,22 @@
   font-family: var(--md-code-font-family);
   white-space: nowrap;
 }
+
+/* Project logo in the header (the image has a white background, so round its corners) */
+.md-header__button.md-logo img {
+  height: 1.8rem;
+  border-radius: 0.3rem;
+}
+
+/* Organization logo in the footer, next to the copyright text */
+.umc-footer {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+}
+
+.umc-footer img {
+  height: 2.4rem;
+  width: auto;
+  flex-shrink: 0;
+}

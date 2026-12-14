@@ -5,8 +5,11 @@ Transforms prescription records from LMED to drug exposure data.
 
 Logic: 
 - requires [PERSON] and [OBSERVATION_PERIOD] to exist
-- uses and intermediate drug mapping file (shared by external source) for mapping unique combinations of 
-produkt, subnamn, lform and styrkalf to RxNorm and RxNorm Extension.  
+- uses and intermediate drug mapping file (shared by external source) for mapping unique combinations of
+produkt, subnamn, lform and styrkalf to RxNorm and RxNorm Extension.
+- when that gives no standard concept, the mapping falls back on the ATC code of the record, so the
+mapping table varunr_to_concept_final is joined on the pair (varunr, atc). Its mapping_method column
+says how each pair was mapped (see sql/external_vocabularies/ext_vocab_1_varunr_rxnorm.sql)
 - excludes entries with otyp = H (assistive devices), L (food prescriptions), or A (food products for adults) and
 varutyp = HA or OV (non-medicine products)
 - ATC is retained as source value for drug exposures
@@ -53,8 +56,6 @@ collapsed_valid_drugs AS MATERIALIZED (
 	LEFT JOIN max_observation_period op    
 	  ON op.person_id = l.lopnr
 -- omit non-drug records
--- If these filters or the drug concept mapping below change, update
--- sql/mapping_quality/drug/00_shared_setup.sql, which reproduces them.
 	WHERE l.otyp not in ('H','L','A')
 	AND l.varutyp not in ('HA','OV')
 	AND l.edatum <= op.observation_period_end_date
@@ -89,6 +90,7 @@ ON p.person_id = d.lopnr -- select lopnrs from person table only
 LEFT JOIN 
 	(
 		SELECT DISTINCT m.drug_source_value AS concept_code,
+			m.atc,
 			NULL::INTEGER AS source_concept_id,
 			m.drug_concept_id AS concept_id
 -- links external mapping file for drug concept mappings
@@ -117,7 +119,9 @@ LEFT JOIN
 		AND c1.standard_concept = 'S'
 	) source_drug_to_concept_map
 	*/
-ON d.varunr = source_drug_to_concept_map.concept_code;
+ON d.varunr = source_drug_to_concept_map.concept_code
+-- the mapping is per (varunr, atc): atc is '' in the mapping table when missing in lmed
+AND COALESCE(d.atc::TEXT, '') = source_drug_to_concept_map.atc;
 
 /* Create attrition table to show starting point record/person counts and end point record/person_counts,
 as well as the number of lopnrs lost due to each exclusion criterion implemented */

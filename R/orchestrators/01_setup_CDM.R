@@ -75,7 +75,10 @@ main <- function(config_path = NULL) {
   # Get configuration values with defaults
   cdm_schema <- get_setting_or_default(settings, c("schemas", "cdm_schema"), "omop500k_v2")
   cdm_version <- get_setting_or_default(settings, c("schemas", "cdm_version"), "5.4")
-  vocab_dir_path <- get_setting_or_default(settings, c("vocabularies", "dir_path"), "D:/Athena_Vocabularies")
+  vocab_dir_path <- get_setting_or_default(
+    settings, c("vocabularies", "dir_path"),
+    "D:/vocabularies/athena/athena_2026_08"
+  )
   host <- get_setting_or_default(settings, c("source_db", "host"), Sys.getenv("DB_HOST"))
   port <- get_setting_or_default(settings, c("source_db", "port"), Sys.getenv("DB_PORT"))
   user <- resolve_db_user(settings$source_db, default_env_var = "DB_USER")

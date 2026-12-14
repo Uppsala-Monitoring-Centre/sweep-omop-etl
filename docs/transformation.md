@@ -1,6 +1,6 @@
 # ETL Transformation Rules
 
-This page summarizes the implemented transformation behavior. The detailed field-level mapping is maintained in [SWEEP_ETL_specification.xlsx](SWEEP_ETL_specification.xlsx); SQL under `sql/omop/` is the executable source of truth.
+This page summarizes the implemented transformation behavior. The field-level mapping is in the [Mapping register](mapping_register.md); the SQL under [`sql/omop/`](../sql/omop/) is the executable source of truth (see [Sources of truth](index.md#sources-of-truth)).
 
 ## Execution order
 
@@ -59,7 +59,7 @@ Implemented in [`05_lmed_to_drug_exposure.sql`](../sql/omop/05_lmed_to_drug_expo
 
 Eligible `lmed` rows exclude `otyp` H/L/A and `varutyp` HA/OV and are restricted to people in `person`. A dispensing date must be no later than that person's latest observation-period end date. The current SQL uses the latest period end, rather than checking that the entire exposure falls within one particular observation period.
 
-The exposure starts on `edatum`; its end is calculated from `fddd` (using at least one day) and capped at the latest observation-period end date. `varunr` is mapped through `ext_vocab.varunr_to_concept_final` to standard Drug concepts; unmapped concepts receive ID `0`. The OMOP `drug_source_value` is currently populated from ATC, not VARUNR.
+The exposure starts on `edatum`; its end is calculated from `fddd` (using at least one day) and capped at the latest observation-period end date. The pair (`varunr`, `atc`) is mapped through `ext_vocab.varunr_to_concept_final` to standard Drug concepts: by exact product match, or else by an ATC fallback (see [Vocabulary and Concept Mappings](vocabulary.md)). Unmapped concepts receive ID `0`. The OMOP `drug_source_value` is currently populated from ATC, not VARUNR.
 
 ## Clinical event routing
 
@@ -78,6 +78,8 @@ Inpatient and outpatient diagnoses use the custom ICD-10-SE mapping; death cause
 
 [`07_grunduppgifter_lisa_to_observation.sql`](../sql/omop/07_grunduppgifter_lisa_to_observation.sql) adds country of birth from `grunduppgifter` and county of residence, civil status, education level, and disposable income from LISA to `observation` for people in `person`.
 
+The LISA year tables (`lisa_2005`-`lisa_2023`) are read from the configured input schema (`INPUT_SCHEMA`). The variables used are county (`lan`), civil status (`civil`), education level (`sun2000niva_old` for 2005-2018 and `sun2020niva_old` from 2019 onward), and individual disposable income (`dispink04`), which is multiplied by 100 to restore the represented amount. Country-of-birth observations are dated January 1 of the birth year; annual LISA observations are dated December 31 of the source year. Source codes are mapped to OMOP concepts through `lisa_tpr_map` in the configured external vocabulary schema; see [TPR and LISA mappings](vocabulary.md#tpr-and-lisa-mappings).
+
 ## Era tables
 
 [`08_drug_era.sql`](../sql/omop/08_drug_era.sql) groups standard drug exposures by active ingredient using a 30-day persistence window. [`09_condition_era.sql`](../sql/omop/09_condition_era.sql) groups condition occurrences by condition concept using a 30-day persistence window and excludes condition concept ID `0`. Both scripts cap era end dates at the person's latest observation-period end date.
@@ -95,4 +97,4 @@ Before the core SQL orchestrator runs, the configured CDM schema and standard vo
 3. [`03_omop_orchestrator.R`](../R/orchestrators/03_omop_orchestrator.R) runs the SQL transformations listed above.
 4. [`04_indices_FK.R`](../R/orchestrators/04_indices_FK.R) creates indexes and foreign keys.
 
-External vocabulary assets under `sql/external_vocabularies/` are used by drug and clinical-event mapping steps. The LISA step reads the `lisa_tpr_map` table in the configured external vocabulary schema, which `02_setup_ext_vocab.R` loads from `vocabularies/external/tpr_lisa_external_vocab.csv`. The shared SQL functions are created by `00_create_functions.sql` at the start of the core ETL.
+External vocabulary assets under [`sql/external_vocabularies/`](../sql/external_vocabularies/) are used by drug and clinical-event mapping steps. The LISA step reads the `lisa_tpr_map` table in the configured external vocabulary schema, which `02_setup_ext_vocab.R` loads from [`vocabularies/external/tpr_lisa_external_vocab.csv`](../vocabularies/external/tpr_lisa_external_vocab.csv). The shared SQL functions are created by `00_create_functions.sql` at the start of the core ETL.

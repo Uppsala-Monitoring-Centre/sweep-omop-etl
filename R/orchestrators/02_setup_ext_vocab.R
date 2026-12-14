@@ -45,14 +45,14 @@ main <- function(config_path = NULL) {
   nplid_csv_path <- get_setting_or_default(
     settings,
     c("vocabularies", "external", "nplid_to_rxnorm_csv_path"),
-    "D:/Vocabularies/nplid_to_drug_exposure.csv"
+    "D:/vocabularies/nplid_to_drug_exposure.csv"
   )
   # Socialstyrelsen's ICD-10-SE code list; the mapping to ICD-10 is built in SQL
   # (ext_vocab_2_icd10se_icd10.sql)
   icd10se_codes_path <- get_setting_or_default(
     settings,
     c("vocabularies", "external", "icd10se_codes_tsv_path"),
-    "D:/Vocabularies/Vocabularies mapping/ICD10-SE to ICD10-WHO/icd-10-se.tsv"
+    "D:/vocabularies/external_vocabularies_mapping/ICD10-SE to ICD10-WHO/icd-10-se.tsv"
   )
   # Project's TPR/LISA mapping, kept in the repository; a relative path is read from the project root
   lisa_tpr_map_path <- get_setting_or_default(

@@ -43,14 +43,14 @@ The ETL is not a complete statement of study-specific inclusion criteria. Resear
 
 ## Scope and limitations
 
-The mapping register is the detailed record of field-level decisions. The SQL files are the executable source of truth. These artifacts must be reviewed together when the transformation changes.
+The [Mapping register](mapping_register.md) is the detailed record of field-level decisions, and the SQL files are the executable source of truth (see [Sources of truth](index.md#sources-of-truth)). Both must be reviewed together when the transformation changes.
 
 Important limitations currently recorded in the mapping materials include incomplete source dates, possible administrative inconsistencies in migration records, unresolved vocabulary mappings, and follow-up work around drug exposure dates and clinical-event routing.
 
 ## Related documentation
 
-- [Mapping overview](Documentation_Mapping.md)
+- [Overview](overview.md)
 - [Transformation rules](transformation.md)
 - [Vocabulary mappings](vocabulary.md)
 - [Data quality and open issues](data_quality.md)
-- [Detailed mapping register](SWEEP_ETL_specification.xlsx)
+- [Mapping register](mapping_register.md)

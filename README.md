@@ -17,7 +17,8 @@ This repository contains the ETL pipeline (R orchestrators with SQL logic) used 
 11. [SQL rendering notes](#sql-rendering-notes)
 12. [ETL run metadata tracking](#etl-run-metadata-tracking)
 13. [How to extend the refactored pipeline](#how-to-extend-the-refactored-pipeline)
-14. [License](#license)
+14. [Authors](#authors)
+15. [License](#license)
 
 ## Purpose
 
@@ -63,7 +64,8 @@ This structure makes the ETL easier to maintain.
 - `config/settings.<env>.yaml`: runtime configuration (schemas, DB endpoints, paths)
 - `vocabularies/external`: external vocabulary files maintained by the project (e.g. the TPR/LISA mapping), loaded by `02_setup_ext_vocab.R`
 - `docs`: project and ETL documentation
-  - `Documentation_Mapping.md`: overview of the pipeline and mapping documentation, including the Mermaid pipeline diagram
+  - `overview.md`: overview of the pipeline and mapping documentation, including the Mermaid pipeline diagram
+  - `running.md`: configuration, orchestrators, testing, logging, and run metadata
   - `purpose.md`: cohort purpose, population, data sources, and intended use
   - `transformation.md`: table-level transformation logic and dependencies
   - `vocabulary.md`: standard and custom vocabulary mappings
@@ -75,15 +77,15 @@ This structure makes the ETL easier to maintain.
 
 ## Documentation
 
-Start with the [mapping overview](docs/Documentation_Mapping.md), which includes the Mermaid pipeline diagram.
+Start with the [overview](docs/overview.md), which includes the Mermaid pipeline diagram.
 
 Use the supporting documents for focused review:
 
+- [Running the pipeline](docs/running.md): configuration, orchestrators, testing, logging, and run metadata.
 - [Purpose](docs/purpose.md): why the ETL exists, its source data, study population, observation window, and intended use.
 - [Transformation rules](docs/transformation.md): how source data is transformed into OMOP tables, including dependencies, exclusions, date handling, and clinical-event routing.
 - [Vocabulary mappings](docs/vocabulary.md): Athena, ICD-10, SNOMED, VARUNR, RxNorm, and custom mapping assets.
 - [Data quality and open issues](docs/data_quality.md): validation expectations, attrition checks, known defects, and unresolved mapping questions.
-- [Drug mapping quality checks](docs/drug_mapping_quality.md): recurring checks of how LMED drug codes map to RxNorm / RxNorm Extension.
 - [Detailed mapping register](docs/SWEEP_ETL_specification.xlsx): field-level source-to-destination mappings, logic, comments, and notes.
 - [Release documentation](docs/RELEASES.md): version-specific release details and verification information.
 
@@ -195,8 +197,7 @@ Typical execution order:
 2. `R/orchestrators/01_setup_CDM.R` (run once per environment unless re-initializing)
 3. `R/orchestrators/02_setup_ext_vocab.R` (if external vocabularies are required)
 4. `R/orchestrators/03_omop_orchestrator.R` (main ETL run)
-5. `R/mapping_quality/run_drug_mapping_quality.R` (optional: drug mapping quality checks, see [docs/drug_mapping_quality.md](docs/drug_mapping_quality.md))
-6. `R/orchestrators/04_indices_FK.R` (post-load performance and integrity)
+5. `R/orchestrators/04_indices_FK.R` (post-load performance and integrity)
 
 You can run each script interactively, or from terminal:
 
@@ -504,6 +505,10 @@ When adding a new mapping step:
 3. Wire the new step in the relevant orchestrator.
 4. Keep schema/table names configurable through `config/settings.<env>.yaml`.
 5. Validate results and add logging around the new step.
+
+## Authors
+
+See [AUTHORS.md](./AUTHORS.md) for the authors and acknowledgements.
 
 ## License
 

@@ -11,7 +11,7 @@ Observation period start and end logic:
 - Start = max(2005-07-01, birth year Jan 1, immigration after 2005-07-01)
 - End = min(2024-12-31, death date, emigration after 2005-07-01) 
 Note: an observation period can technially be zero days (having the same observation period start and end date)
-Periods of the same person that overlap, touch, or are separated by a 1-day gap are merged into a single period;
+Periods of the same person that overlap, touch, or are separated by a 1-day gap are merged into a single period,
 periods with start > end (e.g. clamped by birth year or death date) are dropped.
 
 Assignment of observation periods:
@@ -32,9 +32,9 @@ Incomplete dates:
 -- partial migration dates (datum with only year or year and month known) are imputed in the direction that never counts
    time abroad as observed: immigrations to the end of the month/year, emigrations to the start of the month/year.
    -> rationale: residency starts no earlier and ends no later than the registered information allows.
--- migration dates without any information (datum = 0; 26 immigrations and 9 emigrations) are discarded.
+-- migration dates without any information (datum = 0, 26 immigrations and 9 emigrations) are discarded.
    -> consequence: an undated emigration is ignored, so the person is considered resident until their next dated
-      emigration, death or 2024-12-31; an undated immigration is ignored, so the person is considered abroad until their
+      emigration, death or 2024-12-31, an undated immigration is ignored, so the person is considered abroad until their
       next dated immigration.
 -- death dates (dodsdat in dors and doddatum in grunduppgifter) are imputed with the end of the month or year (see logic death_date in [DEATH])
    -> rationale: for dates concerning hard endpoints imputing to end of month/year is preferable to preserve valid event ordering and avoid erroneously censoring persons too early.

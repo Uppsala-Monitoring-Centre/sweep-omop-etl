@@ -63,18 +63,17 @@ if ($status -and -not $SkipGit) {
 }
 
 if (-not $SkipGit) {
-    # Update VERSION file
-    Write-Host "Updating VERSION file..." -ForegroundColor Green
-    Set-Content -Path "VERSION" -Value $VersionString -NoNewline
-    
-    # Stage release metadata and notes
-    git add VERSION
+    # Stage release notes (the version itself is the git tag)
     git add $ChangelogPath
     if (Test-Path $ReleaseDocPath) {
         git add $ReleaseDocPath
     }
 
-    git commit -m "chore(release): $VersionString"
+    # Commit only if the release notes have uncommitted changes
+    git diff --cached --quiet
+    if ($LASTEXITCODE -ne 0) {
+        git commit -m "chore(release): $VersionString"
+    }
     
     # Create git tag
     Write-Host "Creating git tag: $TagName..." -ForegroundColor Green

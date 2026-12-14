@@ -15,7 +15,7 @@ schemas:
   metadata_schema: "metadata"
   cdm_schema: "omop54"
   cdm_version: "5.4"
-  ext_vocab_schema: "ext_vocab_2026_02"
+  ext_vocab_schema: "ext_vocab_2026_08"
 
 sampling:
   input_schema: "raw_2024"
@@ -33,8 +33,8 @@ run:
   sample_size: 100000
 
 vocabularies:
-  dir_path: "D:/Athena_Vocabularies"
+  dir_path: "D:/vocabularies/athena/athena_2026_08"
   external:
-    icd10se_codes_tsv_path: "D:/Vocabularies/Vocabularies mapping/ICD10-SE to ICD10-WHO/icd-10-se.tsv"
+    icd10se_codes_tsv_path: "D:/vocabularies/external_vocabularies_mapping/ICD10-SE to ICD10-WHO/icd-10-se.tsv"
     lisa_tpr_map_csv_path: "vocabularies/external/tpr_lisa_external_vocab.csv"
-    nplid_to_rxnorm_csv_path: "D:/Vocabularies/nplid_to_drug_exposure.csv"
+    nplid_to_rxnorm_csv_path: "D:/vocabularies/nplid_to_drug_exposure.csv"

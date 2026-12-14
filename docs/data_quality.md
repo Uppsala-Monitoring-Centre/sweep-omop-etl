@@ -1,6 +1,6 @@
 # Data Quality and Open Issues
 
-This page records quality rules, validation expectations, and unresolved issues for the SWEEP ETL. The detailed field-level rules are maintained in [SWEEP_ETL_specification.xlsx](SWEEP_ETL_specification.xlsx), while executable checks and transformations are in the SQL files.
+This page records quality rules, validation expectations, and unresolved issues for the SWEEP ETL. The field-level rules are in the [Mapping register](mapping_register.md), while executable checks and transformations are in the SQL files (see [Sources of truth](index.md#sources-of-truth)).
 
 ## Quality principles
 
@@ -82,18 +82,6 @@ Current items requiring confirmation or implementation include:
 - decide whether ICD-10 mappings should use direct OMOP vocabulary relationships;
 - add dedicated workbook coverage for measurement and procedure occurrence.
 
-## Validation commands
+## Automated tests
 
-Run the unit tests with:
-
-```r
-testthat::test_dir("tests/testthat")
-```
-
-Run the orchestrator smoke tests with:
-
-```r
-Rscript -e "testthat::test_file('tests/testthat/test-orchestrators-smoke.R')"
-```
-
-The smoke configuration requires the external mapping CSV files configured in `config/settings.smoke.yaml`.
+The unit and smoke tests, and how to run them, are described in [Running the pipeline](running.md#testing).

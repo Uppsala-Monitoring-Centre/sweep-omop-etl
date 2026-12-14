@@ -10,6 +10,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 - Add the `period_start` rule to `etl_common.parse_par_date` in `00_create_functions.sql`, imputing partial dates to the first day of the known month or year. This is used to be conservative in the emigration period.
 - Add a documentation website built with MkDocs and published to GitHub Pages (`mkdocs.yml`, `.github/workflows/docs.yml`). It includes a Mapping register page generated from `docs/SWEEP_ETL_specification.xlsx` at build time.
+- Add an ATC fallback to the drug mapping (`ext_vocab_1_varunr_rxnorm.sql`). When the exact match of a VARUNR to the NPLID mapping file gives no standard Drug concept, the ATC code of the dispensing record is used: the one Clinical Drug for the same ATC, form and strength, else the one Clinical Drug Form for the same ATC and form, else the one standard Ingredient of the ATC code (not for combination ATC codes). `varunr_to_concept_final` now has one row per (VARUNR, ATC) pair, with a `mapping_method` column, and `05_lmed_to_drug_exposure.sql` joins on both. On the smoke data this raises the share of mapped drug records from 91.0% to 97.3%.
+- Add the SWEEP project logo to the website header and as favicon, and the Uppsala Monitoring Centre logo to the website footer (`docs/assets/`, `overrides/partials/copyright.html`). The original logo files are in `logo/`.
+- Add `AUTHORS.md` with the authors and acknowledgements, shown on the website as the Authors page and credited in the site footer.
 
 ### Fixed
 
