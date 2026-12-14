@@ -1,27 +1,59 @@
 /* Mapping register tables generated from the ETL specification workbook */
+
+/* Each table scrolls on its own instead of running under the table of contents */
+.md-typeset .spec-table-wrap {
+  overflow-x: auto;
+  margin: 0.8em 0 1.6em;
+  border: 1px solid var(--md-default-fg-color--lightest);
+  border-radius: 0.2rem;
+}
+
 .md-typeset table.spec-table {
   display: table;
   border-collapse: collapse;
   font-size: 0.68rem;
+  line-height: 1.5;
   width: 100%;
+  margin: 0;
+  border: none;
 }
 
 .md-typeset table.spec-table th,
 .md-typeset table.spec-table td {
   border: 1px solid var(--md-default-fg-color--lightest);
-  padding: 0.4em 0.6em;
+  padding: 0.5em 0.7em;
   vertical-align: top;
   text-align: left;
+  overflow-wrap: break-word;
 }
 
 .md-typeset table.spec-table th {
   background-color: var(--md-default-fg-color--lightest);
   font-weight: 700;
+  white-space: nowrap;
 }
 
-.md-typeset table.spec-table td:first-child {
+/* Striped rows only in the small lookup tables: the field tables have merged cells */
+.md-typeset table.spec-table--lookup tbody tr:nth-child(even) td {
+  background-color: var(--md-code-bg-color);
+}
+
+/* Field mapping tables: OMOP field names in code font, text columns wide enough to read */
+.md-typeset table.spec-table--fields td.col-1 {
   font-family: var(--md-code-font-family);
-  white-space: nowrap;
+  font-weight: 600;
+}
+
+/* Logic, Comment and Notes hold most of the text: keep them from getting too narrow */
+.md-typeset table.spec-table--fields td.col-3,
+.md-typeset table.spec-table--fields td.col-4,
+.md-typeset table.spec-table--fields td.col-5 {
+  min-width: 10em;
+}
+
+/* Sub-table titles inside a sheet (concept mappings, eligibility criteria) */
+.md-typeset h3 + .spec-table-wrap {
+  margin-top: 0.4em;
 }
 
 /* Project logo in the header (the image has a white background, so round its corners) */

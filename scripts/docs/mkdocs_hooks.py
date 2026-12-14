@@ -2,7 +2,8 @@
 
 - Generates ``mapping_register.md`` at build time from
   ``docs/SWEEP_ETL_specification.xlsx``: one section per sheet, rendered as an
-  HTML table that keeps the workbook's merged cells (rowspan/colspan).
+  HTML table per table in the sheet (a sheet holds the field mapping and smaller
+  lookup tables), keeping the workbook's merged cells (rowspan/colspan).
 - Rewrites links that leave ``docs/`` (e.g. ``../sql/omop/...``) to point at the
   file on GitHub, so they work on the website as well as in the repository view.
 
@@ -29,7 +30,14 @@ def _clean(value) -> str:
     if value is None:
         return ""
     text = str(value).replace("\xa0", " ").strip()
-    return html.escape(text).replace("\n", "<br>")
+    # Let long source names such as [OBSERVATION_PERIOD]$observation_period_end_date wrap
+    # after "$" and "]" instead of widening the column.
+    return (
+        html.escape(text)
+        .replace("\n", "<br>")
+        .replace("$", "$<wbr>")
+        .replace("]", "]<wbr>")
+    )
 
 
 def _used_extent(ws) -> tuple[int, int]:
@@ -43,10 +51,22 @@ def _used_extent(ws) -> tuple[int, int]:
     return last_row, last_col
 
 
-def _sheet_table(ws) -> str:
+def _has_value(ws, r: int, c: int) -> bool:
+    value = ws.cell(r, c).value
+    return value is not None and bool(str(value).replace("\xa0", " ").strip())
+
+
+def _sheet_tables(ws) -> list[str]:
+    """Render a sheet as one or more tables.
+
+    A sheet holds the field mapping table and, below it, smaller tables (concept
+    mappings, eligibility criteria) separated by blank rows. Each starts with a
+    title row (only the first cell filled) followed by its own header row. Every
+    table is rendered separately, with only the columns it uses.
+    """
     n_rows, n_cols = _used_extent(ws)
     if n_rows < 2:
-        return "_No mapping rows documented in this sheet._"
+        return ["_No mapping rows documented in this sheet._"]
 
     spans: dict[tuple[int, int], tuple[int, int]] = {}
     covered: set[tuple[int, int]] = set()
@@ -63,31 +83,72 @@ def _sheet_table(ws) -> str:
             if (r, c) != (top, left)
         )
 
-    def cell_html(tag: str, r: int, c: int) -> str:
-        rowspan, colspan = spans.get((r, c), (1, 1))
-        attrs = (f' rowspan="{rowspan}"' if rowspan > 1 else "") + (
-            f' colspan="{colspan}"' if colspan > 1 else ""
+    # Split into blocks at blank rows that no merged cell runs through.
+    blocks: list[list[int]] = [[]]
+    for r in range(1, n_rows + 1):
+        blank = not any(_has_value(ws, r, c) for c in range(1, n_cols + 1))
+        if blank and not any((r, c) in covered for c in range(1, n_cols + 1)):
+            if blocks[-1]:
+                blocks.append([])
+        else:
+            blocks[-1].append(r)
+    blocks = [b for b in blocks if b]
+
+    rendered = []
+    for index, rows in enumerate(blocks):
+        title = None
+        first = rows[0]
+        only_first_cell = _has_value(ws, first, 1) and not any(
+            _has_value(ws, first, c) for c in range(2, n_cols + 1)
         )
-        return f"<{tag}{attrs}>{_clean(ws.cell(r, c).value)}</{tag}>"
+        if index > 0 and only_first_cell and len(rows) > 1:
+            title = _clean(ws.cell(first, 1).value)
+            rows = rows[1:]
+        header_row, body_rows = rows[0], rows[1:]
+        last = rows[-1]
 
-    header = "".join(cell_html("th", 1, c) for c in range(1, n_cols + 1) if (1, c) not in covered)
-    body = []
-    for r in range(2, n_rows + 1):
-        cells = "".join(cell_html("td", r, c) for c in range(1, n_cols + 1) if (r, c) not in covered)
-        if cells:
-            body.append(f"<tr>{cells}</tr>")
+        # Columns this block uses, including the width of merged cells.
+        width = 0
+        for r in rows:
+            for c in range(1, n_cols + 1):
+                if _has_value(ws, r, c):
+                    width = max(width, c + spans.get((r, c), (1, 1))[1] - 1)
 
-    return (
-        '<table class="spec-table">'
-        f"<thead><tr>{header}</tr></thead>"
-        f"<tbody>{''.join(body)}</tbody>"
-        "</table>"
-    )
+        def cell_html(tag: str, r: int, c: int) -> str:
+            rowspan, colspan = spans.get((r, c), (1, 1))
+            rowspan = min(rowspan, last - r + 1)
+            colspan = min(colspan, width - c + 1)
+            # The column class styles a cell by its column in the sheet; CSS :first-child
+            # would also match cells in rows whose first column is merged from above.
+            attrs = f' class="col-{c}"' + (f' rowspan="{rowspan}"' if rowspan > 1 else "") + (
+                f' colspan="{colspan}"' if colspan > 1 else ""
+            )
+            return f"<{tag}{attrs}>{_clean(ws.cell(r, c).value)}</{tag}>"
+
+        def row_html(tag: str, r: int) -> str:
+            return "".join(cell_html(tag, r, c) for c in range(1, width + 1) if (r, c) not in covered)
+
+        body = [f"<tr>{cells}</tr>" for cells in (row_html("td", r) for r in body_rows) if cells]
+        kind = "spec-table--fields" if index == 0 else "spec-table--lookup"
+        table = (
+            f'<div class="spec-table-wrap"><table class="spec-table {kind}">'
+            f"<thead><tr>{row_html('th', header_row)}</tr></thead>"
+            f"<tbody>{''.join(body)}</tbody>"
+            "</table></div>"
+        )
+        rendered.append(f"### {title}\n\n{table}" if title else table)
+    return rendered
 
 
 def _register_markdown(workbook_path: Path) -> str:
     wb = openpyxl.load_workbook(workbook_path, data_only=True)
     parts = [
+        # The tables need the width: hide the left menu on this page (the table of contents stays).
+        "---",
+        "hide:",
+        "  - navigation",
+        "---",
+        "",
         "# Mapping register",
         "",
         "Field-level source-to-target mappings for each OMOP table, generated from "
@@ -96,7 +157,9 @@ def _register_markdown(workbook_path: Path) -> str:
         "",
     ]
     for ws in wb.worksheets:
-        parts += [f"## {ws.title}", "", _sheet_table(ws), ""]
+        parts += [f"## {ws.title}", ""]
+        for table in _sheet_tables(ws):
+            parts += [table, ""]
     return "\n".join(parts)
 
 
