@@ -1,4 +1,7 @@
--- create destination schema for externally sourced NPLID mapping file
+-- create destination schema for external vocabularies, if missing
+CREATE SCHEMA IF NOT EXISTS {{EXT_VOCAB_SCHEMA}};
+
+-- create destination table for externally sourced NPLID mapping file
 DROP TABLE IF EXISTS {{EXT_VOCAB_SCHEMA}}.nplid_rxnorm;
 
 CREATE TABLE {{EXT_VOCAB_SCHEMA}}.nplid_rxnorm(
